@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#eef0fb">
+<title>Turon Odob-Ilm — Admin panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#eef0fb;--card:#fff;--ink:#141a33;--sub:#6b7391;--line:#e7e9f5;--pri:#5b5ef0;--pri2:#7c7ff5;--priSoft:#ecedfe;
+  --navy:#1b2240;--green:#1fb47a;--greenSoft:#e3f7ee;--orange:#f59a23;--orangeSoft:#fff1de;--red:#ef4d5a;--redSoft:#fde8ea;
+  --blue:#3a8bf0;--blueSoft:#e4effe;--pink:#e45bb4;--pinkSoft:#fce8f5;--gray:#a3a9c2;--graySoft:#f1f2f8;
+  --sh:0 6px 24px rgba(40,48,110,.07);--r:20px;
+}
+:root[data-theme=dark]{
+  --bg:#0f1324;--card:#181d33;--ink:#eef0ff;--sub:#9aa1c3;--line:#262c48;--priSoft:#252a52;--navy:#232a4d;
+  --greenSoft:#163a30;--orangeSoft:#3d2e18;--redSoft:#3d1d24;--blueSoft:#1a2c4a;--pinkSoft:#3b1c35;--graySoft:#22273f;--sh:0 6px 24px rgba(0,0,0,.25)
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:var(--pri);text-decoration:none}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hide{display:none!important}
+
+/* ---------- splash / login ---------- */
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.lg{width:100%;max-width:420px;background:linear-gradient(180deg,#e9e8ff 0%,#f6f6ff 55%,var(--card) 100%);border-radius:32px;box-shadow:var(--sh);padding:28px 24px 26px;position:relative;overflow:hidden}
+:root[data-theme=dark] .lg{background:linear-gradient(180deg,#262a5a 0%,#1b2040 60%,var(--card) 100%)}
+.logo{width:48px;height:48px;border-radius:14px;background:#fff;display:grid;place-items:center;box-shadow:var(--sh);color:var(--pri)}
+.lg h1{font-size:36px;line-height:1.08;margin:18px 0 10px;font-weight:800;letter-spacing:-.02em}
+.lg h1 span{color:var(--pri)}
+.lg p{color:var(--sub);margin:0 0 6px;font-size:15px}
+.art{display:block;width:100%;height:auto;margin:8px 0 14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:999px;background:var(--navy);color:#fff;font-weight:600;font-size:16px}
+.btn.pri{background:var(--pri)}
+.btn:disabled{opacity:.6}
+.field{width:100%;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 16px;font-size:16px;margin-bottom:10px;outline:none}
+.field:focus{border-color:var(--pri)}
+.note{font-size:13px;color:var(--sub);text-align:center;margin-top:12px}
+.err{color:var(--red);font-size:14px;margin:4px 0 10px;min-height:1em}
+
+/* ---------- app shell ---------- */
+#app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100dvh}
+.side{position:sticky;top:0;height:100dvh;padding:24px 16px;border-right:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;gap:10px;align-items:center;margin:0 6px 22px}
+.brand b{font-size:15px;line-height:1.2}
+.brand small{display:block;color:var(--sub);font-size:12px;font-weight:500}
+.nv{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--sub);font-weight:500}
+.nv.on{background:var(--priSoft);color:var(--pri)}
+.side .sp{flex:1}
+main{padding:24px 28px 110px;max-width:1240px;width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.top h2{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+.hi small{display:block;color:var(--sub);font-size:14px}
+.hi b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.hi p{margin:2px 0 0;color:var(--sub);font-size:13px}
+.av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pri),#a48bf8);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:var(--sh)}
+.back{display:flex;align-items:center;gap:10px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+.card h3{margin:0 0 12px;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3 a,.card h3 small{font-size:13px;font-weight:600}
+.card h3 small{color:var(--sub);font-weight:500}
+.prog{display:flex;align-items:center;gap:20px}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:800}
+.ring.big{width:136px;height:136px}.ring.big b{font-size:32px}
+.prog p{margin:0;color:var(--sub);font-size:14px}
+.prog strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.stat{display:flex;align-items:center;gap:12px;padding:14px}
+.bub{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
+.stat small{display:block;color:var(--sub);font-size:12.5px;line-height:1.2}
+.stat b{font-size:22px;font-weight:800;line-height:1.2}
+.g{background:var(--greenSoft);color:var(--green)}.o{background:var(--orangeSoft);color:var(--orange)}.r{background:var(--redSoft);color:var(--red)}
+.b{background:var(--blueSoft);color:var(--blue)}.p{background:var(--pinkSoft);color:var(--pink)}.v{background:var(--priSoft);color:var(--pri)}.n{background:var(--graySoft);color:var(--sub)}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;color:var(--sub);padding:4px 0;min-height:44px}
+.qa .bub{width:52px;height:52px;border-radius:16px}
+.list{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{flex:1}
+.row .t b{display:block;font-weight:600;font-size:14.5px;line-height:1.3}
+.row .t small{color:var(--sub);font-size:12.5px;display:block}
+.row .t small svg.i{width:13px;height:13px;vertical-align:-2px;margin-right:2px}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--gray);flex:none;display:grid;place-items:center}
+.dot svg{width:13px;height:13px;stroke-width:3}
+.dot.g{border-color:var(--green);background:var(--green);color:#fff}
+.dot.o{border-color:var(--orange);background:var(--orange);color:#fff}
+.dot.r{border-color:var(--red);background:transparent;color:var(--red)}
+.dot.p{border-color:var(--pink);color:var(--pink);background:transparent}
+.dot.b{border-color:var(--blue);background:transparent}
+.tag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;white-space:nowrap;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-bottom:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;background:var(--card);color:var(--sub);font-weight:500;font-size:13.5px;white-space:nowrap;box-shadow:var(--sh)}
+.chip.on{background:var(--pri);color:#fff}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:0 14px;height:48px;box-shadow:var(--sh);margin-bottom:12px;color:var(--sub)}
+.search input{border:0;outline:0;background:none;flex:1;font-size:16px;color:var(--ink)}
+.week{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.week b{font-size:15px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.days button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;border-radius:14px;font-size:12px;color:var(--sub)}
+.days button b{font-size:18px;color:var(--ink);font-weight:700}
+.days button.on{background:var(--pri);color:#e8e8ff}.days button.on b{color:#fff}
+.days button:disabled{opacity:.35}
+.days button i{width:5px;height:5px;border-radius:50%;background:var(--pri);opacity:0}
+.days button.has i{opacity:1}.days button.on i{background:#fff}
+.slot{border-left:4px solid var(--pri);background:var(--priSoft);border-radius:12px;padding:10px 12px;margin:6px 0}
+.slot b{display:block;font-size:14px}.slot small{color:var(--sub);font-size:12.5px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.legend{display:grid;gap:8px;font-size:13.5px;flex:1}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend i{width:9px;height:9px;border-radius:50%;flex:none}
+.legend span{flex:1;color:var(--sub)}
+.donut{display:flex;align-items:center;gap:20px}
+.donut svg{width:132px;height:132px;flex:none;transform:rotate(-90deg)}
+.delta{color:var(--green);font-weight:700;font-size:15px;display:flex;align-items:center;gap:4px}
+.delta.dn{color:var(--red)}
+.chart{width:100%;height:200px;display:block}
+.chart text{fill:var(--sub);font-size:11px;font-family:Inter,sans-serif}
+.bar{height:8px;border-radius:99px;background:var(--graySoft);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:99px}
+.hero{background:var(--navy);color:#fff;border-radius:var(--r);padding:22px;box-shadow:var(--sh)}
+.hero .av{width:64px;height:64px;font-size:24px;border:3px solid rgba(255,255,255,.25)}
+.hero h3{margin:12px 0 2px;font-size:22px}
+.hero p{margin:0;opacity:.7;font-size:13.5px}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;background:rgba(255,255,255,.07);border-radius:16px;padding:12px 0;text-align:center}
+.hstats div+div{border-left:1px solid rgba(255,255,255,.12)}
+.hstats b{display:block;font-size:20px}.hstats small{opacity:.7;font-size:12px}
+.menu .row{min-height:52px;cursor:pointer}
+.menu .row .t b{font-weight:500}
+.sw{width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--pri)}.sw.on::after{left:21px}
+.empty{color:var(--sub);text-align:center;padding:24px 8px;font-size:14px}
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:12px;background:var(--priSoft);color:var(--pri);font-weight:600;font-size:14px}
+.loader{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50}
+.spin{width:38px;height:38px;border-radius:50%;border:4px solid var(--priSoft);border-top-color:var(--pri);animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.refresh{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
+
+/* ---------- bottom nav (mobile) ---------- */
+.bnav{display:none}
+.fab{width:56px;height:56px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(91,94,240,.45)}
+.fab svg{width:26px;height:26px}
+
+/* ---------- sheet ---------- */
+.ov{position:fixed;inset:0;background:rgba(15,19,40,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom));max-height:88dvh;overflow:auto}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.sheet h3{margin:0 0 4px;font-size:19px}
+.sheet .sub{color:var(--sub);font-size:13.5px;margin-bottom:14px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.kv div{background:var(--graySoft);border-radius:14px;padding:10px;text-align:center}
+.kv b{display:block;font-size:19px}.kv small{color:var(--sub);font-size:12px}
+@media(min-width:601px){.ov{align-items:center}.sheet{border-radius:26px}}
+
+@media(max-width:1000px){.c8,.c4{grid-column:span 12}.c3{grid-column:span 6}.c6{grid-column:span 12}}
+@media(max-width:860px){
+  #app{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  main{padding:18px 16px calc(110px + env(safe-area-inset-bottom))}
+  .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+  .bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--gray);font-weight:500;min-height:44px;justify-content:center}
+  .bnav a.on{color:var(--pri)}
+  .bnav .fab{margin:-30px auto 0}
+  .grid{gap:12px}
+  .top h2,.hi b{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="loader" id="boot"><div class="spin"></div></div>
+
+<!-- ============ LOGIN ============ -->
+<section id="login" class="hide">
+  <div class="lg">
+    <div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg></div>
+    <h1>Turon <span>Odob-Ilm</span><br>xususiy maktabi</h1>
+    <p>Ustozlar davomati, dars hisobotlari va o'rinbosarlar bitta zamonaviy panelda.</p>
+    <svg class="art" viewBox="0 0 360 200" aria-hidden="true">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9c6ff"/><stop offset="1" stop-color="#eceaff" stop-opacity="0"/></linearGradient></defs>
+      <ellipse cx="180" cy="186" rx="170" ry="14" fill="#5b5ef0" opacity=".08"/>
+      <rect x="70" y="78" width="200" height="104" rx="8" fill="#fff"/>
+      <path d="M58 84 170 30l112 54z" fill="#5b5ef0"/>
+      <rect x="160" y="8" width="3" height="34" fill="#1b2240"/><path d="M163 9h26l-6 7 6 7h-26z" fill="#f59a23"/>
+      <circle cx="170" cy="64" r="11" fill="#fff"/><path d="M170 57v7l5 3" stroke="#5b5ef0" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <g fill="#dfe2ff"><rect x="88" y="98" width="30" height="24" rx="4"/><rect x="128" y="98" width="30" height="24" rx="4"/><rect x="190" y="98" width="30" height="24" rx="4"/><rect x="230" y="98" width="30" height="24" rx="4"/><rect x="88" y="134" width="30" height="24" rx="4"/><rect x="230" y="134" width="30" height="24" rx="4"/><rect x="190" y="134" width="30" height="24" rx="4"/></g>
+      <rect x="152" y="132" width="36" height="50" rx="4" fill="#1b2240"/>
+      <g transform="translate(276 92)"><rect width="74" height="56" rx="10" fill="#fff" stroke="#e7e9f5"/><rect x="12" y="30" width="8" height="16" rx="2" fill="#a9abfa"/><rect x="25" y="22" width="8" height="24" rx="2" fill="#7c7ff5"/><rect x="38" y="14" width="8" height="32" rx="2" fill="#5b5ef0"/><rect x="51" y="26" width="8" height="20" rx="2" fill="#a9abfa"/></g>
+      <g transform="translate(8 104)"><rect width="62" height="44" rx="10" fill="#fff" stroke="#e7e9f5"/><circle cx="20" cy="22" r="10" fill="#1fb47a"/><path d="m15 22 4 4 6-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="35" y="16" width="18" height="4" rx="2" fill="#dfe2ff"/><rect x="35" y="25" width="12" height="4" rx="2" fill="#dfe2ff"/></g>
+      <circle cx="44" cy="176" r="12" fill="#1fb47a" opacity=".9"/><rect x="42" y="170" width="4" height="16" fill="#1b7a55"/>
+      <circle cx="318" cy="174" r="14" fill="#1fb47a" opacity=".9"/><rect x="316" y="170" width="4" height="16" fill="#1b7a55"/>
+    </svg>
+    <div id="lgTg" class="hide"><button class="btn" id="tgRetry">Qayta urinish</button></div>
+    <form id="lgForm" autocomplete="off">
+      <div id="st1">
+        <input class="field" id="who" placeholder="Telegram ID yoki @username" inputmode="text" autocapitalize="off" spellcheck="false">
+        <div class="err" id="err1"></div>
+        <button class="btn" id="b1" type="submit">Kirish kodini olish <svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="note">Kod @Turonbekagent_bot orqali faqat adminlarga yuboriladi.</div>
+      </div>
+      <div id="st2" class="hide">
+        <input class="field" id="code" placeholder="6 xonali kod" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+        <div class="err" id="err2"></div>
+        <button class="btn pri" id="b2" type="submit">Kirish</button>
+        <div class="note"><a href="#" id="chg">Boshqa ID kiritish</a></div>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hide">
+  <aside class="side">
+    <div class="brand"><div class="logo" style="width:40px;height:40px"><svg class="i" viewBox="0 0 24 24"><path d="M3 10 12 4l9 6"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg></div><b>Turon Odob-Ilm<small>Admin panel</small></b></div>
+    <nav id="sideNav"></nav>
+    <div class="sp"></div>
+    <button class="btn" id="sideAct" style="height:46px;font-size:14px"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Tezkor amallar</button>
+  </aside>
+  <main id="view"></main>
+  <nav class="bnav" id="bNav"></nav>
+</div>
+
+<div id="ovl"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script>
+{
+const API = "https://dqbbofleubulnrxhhffn.supabase.co/functions/v1/nazorat-dash";
+const TK = "turon_dash_token", TH = "turon_dash_theme";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+const TG = window.Telegram?.WebApp; const inTg = !!TG?.initData;
+
+// ---------- ikonlar ----------
+const IC = {
+  home: '<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  users: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="m5 12 5 5 9-10"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  alert: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 17h.01"/>',
+  swap: '<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+  file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  sheet: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  meet: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
+  moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
+  out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  up: '<path d="M12 19V5M5 12l7-7 7 7"/>', down: '<path d="M12 5v14M19 12l-7 7-7-7"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  bot: '<path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',
+};
+const ic = (n, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24">${IC[n]}</svg>`;
+
+// ---------- vaqt ----------
+const WD = ["Yak", "Dush", "Sesh", "Chor", "Pay", "Jum", "Shan"];
+const WDL = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+const MON = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+const D = (s) => new Date(s + "T00:00:00Z");
+const ds = (d) => d.toISOString().slice(0, 10);
+const add = (s, n) => ds(new Date(D(s).getTime() + n * 864e5));
+const pretty = (s) => { const d = D(s); return `${d.getUTCDate()}-${MON[d.getUTCMonth()]}, ${WDL[d.getUTCDay()]}`; };
+const short = (s) => { const d = D(s); return `${d.getUTCDate()} ${MON[d.getUTCMonth()].slice(0, 3)}`; };
+const hm = (ts) => { if (!ts) return ""; const d = new Date(Date.parse(ts) + 5 * 36e5); return d.toISOString().slice(11, 16); };
+const nowHM = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(11, 16);
+const sn = (n) => String(n ?? "").split(/\s+/).slice(0, 2).join(" ");
+const ini = (n) => String(n ?? "?").split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase();
+const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+
+// ---------- holat ----------
+let token = store.get(TK), me = "", data = null, sel = null, period = 7, busy = false;
+const ST = {
+  done: ["Topshirildi", "g"], late: ["Kech topshirildi", "o"], missed: ["Topshirilmadi", "r"], notheld: ["O'tkazilmadi", "r"],
+  absent: ["O'rinbosarsiz", "p"], pending: ["Kutilmoqda", "n"], future: ["Rejada", "n"], nodata: ["Ma'lumot yo'q", "n"],
+};
+
+async function api(body) {
+  const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ ok: false, error: "server" }));
+  if (r.status === 401) { logout(); throw new Error("auth"); }
+  return j;
+}
+
+// ---------- mavzu ----------
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  const dark = t === "dark";
+  $('meta[name="theme-color"]').content = dark ? "#0f1324" : "#eef0fb";
+}
+const prefDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+setTheme(store.get(TH) || (inTg ? TG.colorScheme : (prefDark() ? "dark" : "light")));
+
+// ---------- kirish ----------
+function showLogin() { $("#boot").classList.add("hide"); $("#app").classList.add("hide"); $("#login").classList.remove("hide"); }
+function logout() { token = null; store.set(TK, null); data = null; showLogin(); if (inTg) { $("#lgForm").classList.add("hide"); $("#lgTg").classList.remove("hide"); } }
+async function tgLogin() {
+  try {
+    const j = await api({ op: "auth_tg", initData: TG.initData });
+    if (j.ok) { token = j.token; store.set(TK, token); return start(); }
+    showLogin(); $("#lgForm").classList.add("hide"); $("#lgTg").classList.remove("hide");
+    $("#lgTg").insertAdjacentHTML("afterbegin", `<div class="err">${esc(j.error || "Kirish rad etildi.")}</div>`);
+  } catch { showLogin(); }
+}
+$("#tgRetry").addEventListener("click", () => location.reload());
+$("#lgForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const who = $("#who").value.trim();
+  if (!$("#st2").classList.contains("hide")) {
+    const code = $("#code").value.trim();
+    if (!/^\d{6}$/.test(code)) { $("#err2").textContent = "6 xonali kodni kiriting."; return; }
+    $("#b2").disabled = true;
+    try { const j = await api({ op: "code_ok", who, code }); if (j.ok) { token = j.token; store.set(TK, token); $("#code").value = ""; return start(); } $("#err2").textContent = j.error || "Xato."; }
+    catch { $("#err2").textContent = "Internet bilan bog'lanib bo'lmadi."; }
+    $("#b2").disabled = false; return;
+  }
+  if (!who) { $("#err1").textContent = "Telegram ID yoki @username kiriting."; return; }
+  $("#b1").disabled = true; $("#err1").textContent = "";
+  try {
+    const j = await api({ op: "code_req", who });
+    if (j.ok) { $("#st1").classList.add("hide"); $("#st2").classList.remove("hide"); $("#err2").textContent = ""; $("#code").focus(); $("#err2").insertAdjacentHTML("beforebegin", ""); $(".note", $("#st2")).insertAdjacentHTML("beforebegin", ""); }
+    else $("#err1").textContent = j.error || "Xato.";
+  } catch { $("#err1").textContent = "Internet bilan bog'lanib bo'lmadi."; }
+  $("#b1").disabled = false;
+});
+$("#chg").addEventListener("click", (e) => { e.preventDefault(); $("#st2").classList.add("hide"); $("#st1").classList.remove("hide"); });
+
+// ---------- yuklash ----------
+async function load(day) {
+  if (busy) return; busy = true;
+  try {
+    const j = await api({ op: "data", token, day: day || sel || undefined, from: undefined });
+    if (j.ok) { data = j; me = j.name; sel = j.day; }
+  } finally { busy = false; }
+}
+async function start() {
+  $("#login").classList.add("hide"); $("#boot").classList.remove("hide");
+  try { await load(); } catch { return; }
+  if (!data) return logout();
+  $("#boot").classList.add("hide"); $("#app").classList.remove("hide");
+  render();
+}
+
+// ---------- navigatsiya ----------
+const NAV = [["home", "Bosh sahifa", "home"], ["davomat", "Davomat", "cal"], ["tahlil", "Tahlil", "chart"], ["ustozlar", "Ustozlar", "users"], ["profil", "Profil", "user"]];
+const route = () => (location.hash.slice(1) || "home");
+function navs() {
+  const r = route().split("-")[0];
+  $("#sideNav").innerHTML = NAV.map(([k, t, i]) => `<a class="nv ${r === k ? "on" : ""}" href="#${k}">${ic(i)}${t}</a>`).join("");
+  const b = NAV.map(([k, t, i]) => `<a class="${r === k ? "on" : ""}" href="#${k}">${ic(i)}<span>${t.split(" ")[0]}</span></a>`);
+  b.splice(2, 0, `<button class="fab" id="fab" aria-label="Tezkor amallar">${ic("plus")}</button>`);
+  b.splice(5, 1);
+  $("#bNav").innerHTML = b.join("");
+  $("#fab").onclick = actions;
+}
+addEventListener("hashchange", () => { if (data) { render(); scrollTo(0, 0); } });
+$("#sideAct").onclick = () => actions();
+
+// ---------- yordamchi ----------
+function ring(p, size = "", color = "var(--pri)") {
+  const r = 42, c = 2 * Math.PI * r;
+  return `<div class="ring ${size}"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" stroke="var(--priSoft)" stroke-width="10" fill="none"/><circle cx="50" cy="50" r="${r}" stroke="${color}" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="${(c * p) / 100} ${c}"/></svg><b>${p}%</b></div>`;
+}
+const stat = (cls, i, label, val) => `<div class="card stat"><div class="bub ${cls}">${ic(i)}</div><div><small>${label}</small><b>${val}</b></div></div>`;
+const dayStat = (d) => data.days.find((x) => x.day === d);
+function greet() { const h = +nowHM().slice(0, 2); return h < 11 ? "Xayrli tong," : h < 17 ? "Xayrli kun," : "Xayrli kech,"; }
+function lessonDot(st) { const c = ST[st]?.[1] || "n"; return `<span class="dot ${c === "n" ? "" : c}">${st === "done" || st === "late" ? ic("check") : st === "missed" || st === "notheld" ? ic("x") : ""}</span>`; }
+function attState(a) {
+  if (a.absent) return ["Kelmagan", "p"];
+  if (a.in) return a.late_min >= data.lateLim ? [`${a.late_min} daq kechikdi`, "o"] : ["Vaqtida", "g"];
+  if (sel < data.attStart) return ["Ma'lumot yo'q", "n"];
+  if (sel === data.today && nowHM() < a.first) return ["Hali erta", "n"];
+  return ["Belgi qo'ymagan", "r"];
+}
+function topBar(title, back) {
+  return `<div class="top">${back ? `<a class="back" href="#${back}"><span class="iconbtn">${ic("left")}</span><h2>${title}</h2></a>` : `<h2>${title}</h2>`}<button class="iconbtn" id="rf" aria-label="Yangilash">${ic("refresh")}</button></div>`;
+}
+function bindRefresh() { const b = $("#rf"); if (b) b.onclick = async () => { b.style.opacity = .4; await load(sel); b.style.opacity = 1; render(); }; }
+
+// ---------- sahifalar ----------
+function pHome() {
+  const td = data.today, s = dayStat(td) || { total: 0, done: 0, late: 0, pending: 0, missed: 0, exp: 0, came: 0, lateCome: 0, absent: 0 };
+  const isToday = sel === td;
+  const att = isToday ? data.attList : [];
+  const came = att.filter((a) => a.in).length, late = att.filter((a) => a.in && a.late_min >= data.lateLim).length;
+  const absent = att.filter((a) => a.absent).length;
+  const noMark = att.filter((a) => !a.in && !a.absent && nowHM() >= a.first).length;
+  const subsToday = data.subs.filter((x) => x.day === td).length;
+  const got = s.done + s.late, p = pct(got, s.total);
+  const now = nowHM();
+  const ls = (isToday ? data.dayLessons : []).filter((l) => l.st !== "absent");
+  const cur = ls.filter((l) => l.end >= now).slice(0, 6);
+  const show = cur.length ? cur : ls.slice(-6);
+  return `
+  <div class="top"><div class="hi"><small>${greet()}</small><b>${esc(me)}</b><p>${pretty(td)} — bugungi holat</p></div>
+  <div style="display:flex;gap:10px"><button class="iconbtn" id="rf" aria-label="Yangilash">${ic("refresh")}</button><a href="#profil" class="av">${esc(ini(me))}</a></div></div>
+  <div class="grid">
+    <a class="card c8" href="#tahlil" style="color:inherit"><h3>Bugungi dars hisobotlari ${ic("right")}</h3>
+      <div class="prog">${ring(p)}<div><strong>${got} / ${s.total} dars topshirildi</strong><p>${s.pending ? `${s.pending} ta hisobot hali kutilmoqda.` : s.total ? "Barcha hisobotlar yig'ildi." : "Bugun jadvalda dars yo'q."}${s.late ? ` ${s.late} tasi kech topshirildi.` : ""}</p></div></div></a>
+    <div class="card c4"><h3>Tezkor amallar</h3>
+      <div class="qa">
+        <button data-a="xl">${`<span class="bub v">${ic("file")}</span>`}Excel</button>
+        <button data-a="sh"><span class="bub g">${ic("sheet")}</span>Sheet</button>
+        <button data-a="dv"><span class="bub b">${ic("cal")}</span>Davomat</button>
+        <button data-a="mt"><span class="bub p">${ic("meet")}</span>Yig'ilish</button>
+      </div></div>
+    <div class="c3">${stat("g", "login", "Keldi", `${came}<small style="display:inline;font-size:13px;color:var(--sub)"> / ${att.length - absent}</small>`)}</div>
+    <div class="c3">${stat("o", "clock", "Kechikdi", late)}</div>
+    <div class="c3">${stat("r", "alert", "Belgi qo'ymagan", noMark)}</div>
+    <div class="c3">${stat("v", "swap", "O'rinbosarlar", subsToday)}</div>
+    <div class="card c6"><h3>Hozirgi va keyingi darslar <a href="#davomat-darslar">Hammasi</a></h3>
+      <div class="list">${show.length ? show.map((l) => `<div class="row">${lessonDot(l.st)}<div class="t"><b>${esc(l.sinf)} · ${esc(l.fan || "")}</b><small>${ic("clock", "i")} ${l.soat}-soat, ${l.start}–${l.end} · ${esc(sn(l.who))}${l.sub ? " (o'rinbosar)" : ""}</small></div><span class="tag ${ST[l.st][1]}">${ST[l.st][0]}</span></div>`).join("") : `<div class="empty">Bugun darslar yo'q.</div>`}</div></div>
+    <div class="card c6"><h3>Kelish holati <a href="#davomat">Batafsil</a></h3>
+      <div class="list">${att.length ? att.slice().sort((a, b) => (!!b.in - !!a.in) || a.first.localeCompare(b.first)).slice(0, 6).map(attRow).join("") : `<div class="empty">Bugun ma'lumot yo'q.</div>`}</div></div>
+  </div>`;
+}
+function attRow(a) {
+  const [t, c] = attState(a);
+  return `<div class="row" data-t="${esc(a.name)}" style="cursor:pointer"><span class="av" style="width:38px;height:38px;font-size:13px">${esc(ini(a.name))}</span><div class="t"><b>${esc(sn(a.name))}</b><small>${a.in ? `Keldi ${hm(a.in)}` : `1-dars ${a.first}`}${a.out ? ` · Ketdi ${hm(a.out)}` : ""} · ${a.n} dars</small></div><span class="tag ${c}">${t}</span></div>`;
+}
+
+let attF = "all";
+function pDavomat(sub) {
+  const s0 = D(sel); const wd = s0.getUTCDay() || 7; const mon = add(sel, 1 - wd);
+  const wk = [0, 1, 2, 3, 4, 5, 6].map((i) => add(mon, i));
+  const tabs = `<div class="tabs"><a class="chip ${sub ? "" : "on"}" href="#davomat" style="display:inline-flex;align-items:center">Ustozlar</a><a class="chip ${sub ? "on" : ""}" href="#davomat-darslar" style="display:inline-flex;align-items:center">Darslar</a></div>`;
+  const cal = `<div class="card" style="margin-bottom:14px"><div class="week"><button class="iconbtn" data-w="-7" aria-label="Oldingi hafta">${ic("left")}</button><b>${short(wk[0])} – ${short(wk[6])}</b><button class="iconbtn" data-w="7" aria-label="Keyingi hafta" ${wk[6] >= data.today ? "disabled style='opacity:.4'" : ""}>${ic("right")}</button></div>
+    <div class="days">${wk.map((d) => { const x = D(d); const has = dayStat(d); return `<button data-d="${d}" class="${d === sel ? "on" : ""} ${has ? "has" : ""}" ${d > data.today ? "disabled" : ""}>${WD[x.getUTCDay()]}<b>${x.getUTCDate()}</b><i></i></button>`; }).join("")}</div></div>`;
+  let body;
+  if (!sub) {
+    const L = data.attList;
+    const f = { all: L, in: L.filter((a) => a.in), late: L.filter((a) => a.in && a.late_min >= data.lateLim), no: L.filter((a) => !a.in && !a.absent), abs: L.filter((a) => a.absent) };
+    const ch = [["all", "Hammasi"], ["in", "Keldi"], ["late", "Kechikdi"], ["no", "Belgi yo'q"], ["abs", "Kelmagan"]];
+    body = `<div class="chips">${ch.map(([k, t]) => `<button class="chip ${attF === k ? "on" : ""}" data-f="${k}">${t} · ${f[k].length}</button>`).join("")}</div>
+      <div class="card"><h3>${pretty(sel)} <small>${L.length} ustoz darsda</small></h3><div class="list">${f[attF].length ? f[attF].map(attRow).join("") : `<div class="empty">Bu ro'yxat bo'sh.</div>`}</div></div>`;
+  } else {
+    const ls = data.dayLessons;
+    const by = {}; for (const l of ls) (by[l.soat] ??= []).push(l);
+    body = Object.keys(by).length ? Object.entries(by).map(([so, arr]) => `<div class="card" style="margin-bottom:12px"><h3>${so}-soat <small>${arr[0].start}–${arr[0].end}</small></h3><div class="list">${arr.map((l) => `<div class="row">${lessonDot(l.st)}<div class="t"><b>${esc(l.sinf)} · ${esc(l.fan || "")}</b><small>${esc(sn(l.who))}${l.sub ? ` (${esc(sn(l.teacher))} o'rniga)` : ""}${l.mavzu ? ` · Mavzu: ${esc(l.mavzu)}` : ""}</small></div><span class="tag ${ST[l.st][1]}">${ST[l.st][0]}</span></div>`).join("")}</div></div>`).join("") : `<div class="card empty">${pretty(sel)}: jadvalda dars yo'q.</div>`;
+  }
+  return topBar("Davomat") + tabs + cal + body;
+}
+
+let tTab = "umumiy";
+function pTahlil() {
+  const all = data.days.filter((d) => d.total > 0);
+  const cur = all.slice(-period), prev = all.slice(-2 * period, -period);
+  const agg = (a) => a.reduce((s, d) => { for (const k of ["total", "done", "late", "missed", "notheld", "absent", "pending", "exp", "came", "lateCome"]) s[k] = (s[k] || 0) + d[k]; return s; }, {});
+  const A = agg(cur), P = agg(prev);
+  const sc = pct(A.done + A.late, A.total), ps = prev.length ? pct(P.done + P.late, P.total) : null;
+  const ac = pct(A.came, A.exp), pa = prev.length ? pct(P.came, P.exp) : null;
+  const dl = (a, b) => b == null ? `<p style="margin:4px 0 0;color:var(--sub);font-size:13px">Taqqoslash uchun oldingi davr ma'lumoti yo'q.</p>` : `<div class="delta ${a < b ? "dn" : ""}">${ic(a >= b ? "up" : "down")} ${Math.abs(a - b)}%</div><p style="margin:2px 0 0;color:var(--sub);font-size:13px">oldingi ${period} ish kuniga nisbatan</p>`;
+  const segs = [["Topshirildi", A.done, "var(--green)"], ["Kech topshirildi", A.late, "var(--orange)"], ["Topshirilmadi", A.missed, "var(--red)"], ["O'tkazilmadi", A.notheld, "#b83a62"], ["O'rinbosarsiz", A.absent, "var(--pink)"], ["Kutilmoqda", A.pending, "var(--gray)"]].filter((x) => x[1]);
+  const tot = segs.reduce((s, x) => s + x[1], 0) || 1;
+  let off = 0; const r = 38, c = 2 * Math.PI * r;
+  const donut = `<svg viewBox="0 0 100 100">${segs.map(([, v, col]) => { const L = (c * v) / tot; const s = `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${col}" stroke-width="16" stroke-dasharray="${L} ${c - L}" stroke-dashoffset="${-off}"/>`; off += L; return s; }).join("")}</svg>`;
+  return topBar("Tahlil") + `
+  <div class="chips">${[["umumiy", "Umumiy"], ["hisobot", "Hisobotlar"], ["kelish", "Kelish"]].map(([k, t]) => `<button class="chip ${tTab === k ? "on" : ""}" data-tt="${k}">${t}</button>`).join("")}
+    <span style="flex:1"></span>${[7, 30].map((n) => `<button class="chip ${period === n ? "on" : ""}" data-p="${n}">${n} kun</button>`).join("")}</div>
+  <div class="grid">
+    ${tTab !== "kelish" ? `<div class="card c6"><h3>Hisobot ko'rsatkichi <small>${cur.length} ish kuni</small></h3><div class="prog">${ring(sc, "big")}<div>${dl(sc, ps)}<p style="margin:10px 0 0;font-size:14px;color:var(--sub)">${A.done + A.late} / ${A.total} dars hisoboti topshirilgan.</p></div></div></div>` : ""}
+    ${tTab !== "hisobot" ? `<div class="card c6"><h3>Kelish ko'rsatkichi <small>«Keldim» belgisi</small></h3><div class="prog">${ring(ac, "big", "var(--green)")}<div>${dl(ac, pa)}<p style="margin:10px 0 0;font-size:14px;color:var(--sub)">${A.came} / ${A.exp} marta belgi qo'yilgan, ${A.lateCome} marta kechikish.</p></div></div></div>` : ""}
+    <div class="card c12"><h3>Kunlar kesimida <small>${tTab === "kelish" ? "kelganlar %" : "topshirilgan hisobotlar %"}</small></h3><svg class="chart" id="lc"></svg></div>
+    ${tTab !== "kelish" ? `<div class="card c6"><h3>Holatlar taqsimoti</h3><div class="donut">${donut}<div class="legend">${segs.map(([t, v, col]) => `<div><i style="background:${col}"></i><span>${t}</span><b>${pct(v, tot)}%</b></div>`).join("")}</div></div></div>` : ""}
+    <div class="card ${tTab !== "kelish" ? "c6" : "c12"}"><h3>${tTab === "kelish" ? "Ko'p kechikkanlar" : "E'tibor talab qiladi"} <a href="#ustozlar">Barchasi</a></h3><div class="list">${worst(tTab === "kelish")}</div></div>
+  </div>`;
+}
+function tRows() {
+  return Object.entries(data.byTeacher).map(([n, x]) => ({ n, ...x, p: pct(x.d + x.l, x.t), ap: pct(x.in, x.exp) }));
+}
+function worst(byLate) {
+  const r = tRows().filter((x) => byLate ? x.late : x.t).sort((a, b) => byLate ? b.late - a.late || b.lateMin - a.lateMin : a.p - b.p || b.t - a.t).slice(0, 6);
+  return r.length ? r.map((x) => `<div class="row" data-t="${esc(x.n)}" style="cursor:pointer"><span class="av" style="width:38px;height:38px;font-size:13px">${esc(ini(x.n))}</span><div class="t"><b>${esc(sn(x.n))}</b>${byLate ? `<small>${x.late} marta, jami ${x.lateMin} daqiqa</small>` : `<div class="bar"><i style="width:${x.p}%;background:${barCol(x.p)}"></i></div>`}</div><span class="tag ${byLate ? "o" : lvl(x.p)[1]}">${byLate ? `${Math.round(x.lateMin / x.late)} daq` : x.p + "%"}</span></div>`).join("") : `<div class="empty">Hozircha ma'lumot yo'q.</div>`;
+}
+const lvl = (p) => p >= 80 ? ["Yaxshi", "g"] : p >= 50 ? ["O'rtacha", "o"] : ["Past", "r"];
+const barCol = (p) => p >= 80 ? "var(--green)" : p >= 50 ? "var(--orange)" : "var(--red)";
+function drawChart() {
+  const svg = $("#lc"); if (!svg) return;
+  const all = data.days.filter((d) => d.total > 0).slice(-period);
+  const pts = all.map((d) => tTab === "kelish" ? (d.exp ? pct(d.came, d.exp) : null) : pct(d.done + d.late, d.total));
+  const W = svg.clientWidth || 600, H = 200, l = 34, rr = 10, t = 12, b = 26;
+  if (!all.length) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Ma'lumot yo'q</text>`; return; }
+  const x = (i) => l + (all.length === 1 ? (W - l - rr) / 2 : (i * (W - l - rr)) / (all.length - 1)), y = (v) => t + ((100 - v) * (H - t - b)) / 100;
+  let g = [0, 50, 100].map((v) => `<line x1="${l}" x2="${W - rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`).join("");
+  const step = Math.ceil(all.length / Math.max(2, Math.floor((W - l) / 54)));
+  g += all.map((d, i) => i % step === 0 || i === all.length - 1 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${period > 7 ? short(d.day) : WD[D(d.day).getUTCDay()]}</text>` : "").join("");
+  const P = pts.map((v, i) => v == null ? null : [x(i), y(v)]).filter(Boolean);
+  if (P.length) {
+    const line = P.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("");
+    const col = tTab === "kelish" ? "var(--green)" : "var(--pri)";
+    g += `<defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tTab === "kelish" ? "#1fb47a" : "#5b5ef0"}" stop-opacity=".25"/><stop offset="1" stop-color="#5b5ef0" stop-opacity="0"/></linearGradient></defs>`;
+    if (P.length > 1) g += `<path d="${line}L${P[P.length - 1][0]},${y(0)}L${P[0][0]},${y(0)}Z" fill="url(#fg)"/>`;
+    g += `<path d="${line}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round"/>` + P.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--card)" stroke="${col}" stroke-width="2.5"/>`).join("");
+  }
+  svg.innerHTML = g;
+}
+
+let uF = "all", uQ = "";
+function pUstozlar() {
+  const tr = Object.fromEntries(tRows().map((x) => [x.n, x]));
+  const rows = data.staff.map((s) => ({ ...s, ...(tr[s.name] || { t: 0, p: null, ap: null }) })).map((x) => ({ ...x, p: x.t ? x.p : null }));
+  const f = rows.filter((x) => (!uQ || x.name.toLowerCase().includes(uQ.toLowerCase())) && (uF === "all" || (x.p != null && lvl(x.p)[1] === uF) || (uF === "nb" && !x.linked)))
+    .sort((a, b) => (a.p ?? 101) - (b.p ?? 101) || a.name.localeCompare(b.name));
+  const ch = [["all", "Hammasi"], ["g", "Yaxshi"], ["o", "O'rtacha"], ["r", "Past"], ["nb", "Botga ulanmagan"]];
+  return topBar("Ustozlar") + `
+  <label class="search">${ic("search")}<input id="q" placeholder="Ustozni qidirish..." value="${esc(uQ)}"></label>
+  <div class="chips">${ch.map(([k, t]) => `<button class="chip ${uF === k ? "on" : ""}" data-u="${k}">${t}</button>`).join("")}</div>
+  <div class="card"><h3>So'nggi ${data.days.filter((d) => d.total).length} ish kuni <small>${f.length} ustoz</small></h3><div class="list">${f.map((x) => `<div class="row" data-t="${esc(x.name)}" style="cursor:pointer"><span class="dot ${x.p == null ? "" : lvl(x.p)[1]}" style="border-width:2px;background:transparent"></span><div class="t"><b>${esc(x.name)}</b><small>${x.t ? `${x.d + x.l}/${x.t} hisobot · kelish ${x.exp ? x.ap + "%" : "—"}` : "Bu davrda dars yo'q"}${x.linked ? "" : " · botga ulanmagan"}</small></div>${x.p != null ? `<span class="tag ${lvl(x.p)[1]}">${x.p}%</span>` : ""}</div>`).join("") || `<div class="empty">Topilmadi.</div>`}</div></div>`;
+}
+
+function pProfil() {
+  const s = dayStat(data.today) || { total: 0 };
+  const sw = document.documentElement.dataset.theme === "dark";
+  return `<div class="grid"><div class="c12 hero"><div style="display:flex;justify-content:space-between;align-items:flex-start"><span class="av">${esc(ini(me))}</span><button class="iconbtn" id="rf" style="background:rgba(255,255,255,.1);color:#fff;box-shadow:none" aria-label="Yangilash">${ic("refresh")}</button></div>
+    <h3>${esc(me)}</h3><p>Administrator · Turon Odob-Ilm xususiy maktabi</p>
+    <div class="hstats"><div><b>${data.staff.length}</b><small>Ustozlar</small></div><div><b>${s.total}</b><small>Bugungi darslar</small></div><div><b>${data.meetings.length}</b><small>Yig'ilishlar</small></div></div></div>
+  <div class="card c12 menu"><div class="list">
+    <a class="row" href="#profil-yigilish" style="color:inherit">${ic("meet")}<div class="t"><b>Yig'ilishlar</b></div>${ic("right")}</a>
+    <a class="row" href="#profil-orinbosar" style="color:inherit">${ic("swap")}<div class="t"><b>O'rinbosarlar va dalolatnomalar</b></div>${ic("right")}</a>
+    <a class="row" href="#profil-kelmagan" style="color:inherit">${ic("alert")}<div class="t"><b>Kelmagan ustozlar</b></div><span class="tag p">${data.absences.length}</span>${ic("right")}</a>
+    <div class="row" id="thm">${ic("moon")}<div class="t"><b>Qorong'i rejim</b></div><span class="sw ${sw ? "on" : ""}"></span></div>
+    ${data.sheetUrl ? `<a class="row" href="${esc(data.sheetUrl)}" target="_blank" rel="noopener" style="color:inherit">${ic("sheet")}<div class="t"><b>Google Sheet</b></div>${ic("right")}</a>` : ""}
+    <a class="row" href="https://t.me/Turonbekagent_bot" target="_blank" rel="noopener" style="color:inherit">${ic("bot")}<div class="t"><b>Botni ochish</b></div>${ic("right")}</a>
+  </div></div>
+  <div class="c12"><button class="btn2" id="lo" style="width:100%;background:var(--card);color:var(--red);box-shadow:var(--sh)">${ic("out")} Chiqish</button></div></div>`;
+}
+function pYigilish() {
+  const M = data.meetings;
+  return topBar("Yig'ilishlar", "profil") + `<div class="card"><div class="list">${M.length ? M.map((m) => `<div class="slot" style="border-color:${m.status === "sent" ? "var(--green)" : "var(--orange)"};background:${m.status === "sent" ? "var(--greenSoft)" : "var(--orangeSoft)"}"><b>${esc(m.topic || "Yig'ilish")}</b><small>${m.mday ? pretty(m.mday) : ""} ${esc(m.mtime || "")}${m.place ? " · " + esc(m.place) : ""}${m.sent_n != null ? ` · ${m.sent_n} kishiga yuborildi` : " · hali yuborilmagan"}</small>${m.note ? `<small style="display:block">${esc(m.note)}</small>` : ""}</div>`).join("") : `<div class="empty">Hozircha yig'ilish yo'q.<br>Yangi yig'ilish botda: Admin → Yig'ilish.</div>`}</div></div>`;
+}
+function pOrinbosar() {
+  const S = data.subs, Dl = data.dals;
+  return topBar("O'rinbosarlar", "profil") + `<div class="grid">
+  <div class="card c6"><h3>O'rinbosar darslar <small>${S.length}</small></h3><div class="list">${S.length ? S.map((s) => `<div class="row"><span class="bub v" style="width:36px;height:36px">${ic("swap")}</span><div class="t"><b>${esc(sn(s.sub_teacher))}</b><small>${short(s.day)} · ${s.soat}-soat · ${esc(s.sinf)} · ${esc(sn(s.teacher))} o'rniga</small></div></div>`).join("") : `<div class="empty">Bu davrda o'rinbosar tayinlanmagan.</div>`}</div></div>
+  <div class="card c6"><h3>Dalolatnomalar <small>${Dl.length}</small></h3><div class="list">${Dl.length ? Dl.map((d) => `<div class="row"><span class="bub b" style="width:36px;height:36px">${ic("file")}</span><div class="t"><b>№${d.id} · ${d.day ? short(d.day) : ""}</b><small>${esc(sn(d.absent))} → ${esc(sn(d.sub_teacher))} · ${(d.lessons || []).length} dars</small></div></div>`).join("") : `<div class="empty">Dalolatnoma yo'q.</div>`}</div></div></div>`;
+}
+function pKelmagan() {
+  const A = data.absences;
+  const lab = { approved: ["Tasdiqlangan", "g"], pending: ["Kutilmoqda", "o"], rejected: ["Rad etilgan", "r"], cancelled: ["Bekor qilingan", "n"] };
+  return topBar("Kelmagan ustozlar", "profil") + `<div class="card"><div class="list">${A.length ? A.map((a) => `<div class="row"><span class="av" style="width:38px;height:38px;font-size:13px">${esc(ini(a.teacher))}</span><div class="t"><b>${esc(sn(a.teacher))}</b><small>${pretty(a.day)}${a.reason ? " · " + esc(a.reason) : ""}</small></div><span class="tag ${(lab[a.status] || ["", "n"])[1]}">${esc((lab[a.status] || [a.status])[0])}</span></div>`).join("") : `<div class="empty">So'nggi 30 kunda kelmagan ustoz qayd etilmagan.</div>`}</div></div>`;
+}
+
+// ---------- ustoz kartasi ----------
+function teacherSheet(name) {
+  const x = data.byTeacher[name] || { t: 0, d: 0, l: 0, m: 0, nh: 0, in: 0, exp: 0, late: 0, lateMin: 0 };
+  const st = data.staff.find((s) => s.name === name) || {};
+  const ls = data.dayLessons.filter((l) => l.who === name || l.teacher === name);
+  const a = data.attList.find((z) => z.name === name);
+  sheet(`<h3>${esc(name)}</h3><div class="sub">${st.phone ? `<a href="tel:${esc(st.phone.replace(/\s/g, ""))}">${ic("phone")} ${esc(st.phone)}</a> · ` : ""}${st.linked ? "Botga ulangan" : "Botga ulanmagan"}</div>
+  <div class="kv"><div><b>${pct(x.d + x.l, x.t)}%</b><small>Hisobotlar</small></div><div><b>${x.exp ? pct(x.in, x.exp) + "%" : "—"}</b><small>Kelish belgisi</small></div><div><b>${x.late}</b><small>Kechikish</small></div></div>
+  <div class="kv"><div><b>${x.d + x.l}</b><small>Topshirildi</small></div><div><b>${x.m}</b><small>Topshirilmadi</small></div><div><b>${x.nh}</b><small>O'tkazilmadi</small></div></div>
+  <h3 style="font-size:16px;margin:6px 0">${pretty(sel)}</h3>${a ? `<p class="sub" style="margin:0 0 6px">${attState(a)[0]}${a.in ? ` · keldi ${hm(a.in)}` : ""}${a.out ? ` · ketdi ${hm(a.out)}` : ""}</p>` : ""}
+  <div class="list">${ls.length ? ls.map((l) => `<div class="row">${lessonDot(l.st)}<div class="t"><b>${l.soat}-soat · ${esc(l.sinf)} · ${esc(l.fan || "")}</b><small>${l.start}–${l.end}${l.mavzu ? " · " + esc(l.mavzu) : ""}</small></div><span class="tag ${ST[l.st][1]}">${ST[l.st][0]}</span></div>`).join("") : `<div class="empty">Bu kunda darsi yo'q.</div>`}</div>`);
+}
+function sheet(html) {
+  $("#ovl").innerHTML = `<div class="ov"><div class="sheet" role="dialog"><div class="grab"></div>${html}</div></div>`;
+  $(".ov").onclick = (e) => { if (e.target.classList.contains("ov")) $("#ovl").innerHTML = ""; };
+}
+function actions() {
+  sheet(`<h3>Tezkor amallar</h3><div class="sub">Excel fayllar tanlangan kun va davr bo'yicha tayyorlanadi.</div><div class="list menu">
+    <div class="row" data-x="day"><span class="bub v">${ic("file")}</span><div class="t"><b>Kunlik Excel</b><small>${pretty(sel)}: darslar va davomat</small></div>${ic("right")}</div>
+    <div class="row" data-x="7"><span class="bub g">${ic("chart")}</span><div class="t"><b>Haftalik Excel</b><small>So'nggi 7 ish kuni, ustozlar kesimida</small></div>${ic("right")}</div>
+    <div class="row" data-x="30"><span class="bub b">${ic("chart")}</span><div class="t"><b>Oylik Excel</b><small>So'nggi 30 kun, ustozlar kesimida</small></div>${ic("right")}</div>
+    ${data.sheetUrl ? `<a class="row" href="${esc(data.sheetUrl)}" target="_blank" rel="noopener" style="color:inherit"><span class="bub o">${ic("sheet")}</span><div class="t"><b>Google Sheet'ni ochish</b></div>${ic("right")}</a>` : ""}
+    <a class="row" href="https://t.me/Turonbekagent_bot" target="_blank" rel="noopener" style="color:inherit"><span class="bub p">${ic("bot")}</span><div class="t"><b>Botda amal bajarish</b><small>O'rinbosar, yig'ilish, xabar yuborish</small></div>${ic("right")}</a></div>`);
+  document.querySelectorAll("[data-x]").forEach((b) => b.onclick = () => excel(b.dataset.x));
+}
+
+// ---------- Excel ----------
+function excel(kind) {
+  if (!window.XLSX) { alertMsg("Excel kutubxonasi hali yuklanmadi, birozdan keyin urinib ko'ring."); return; }
+  const wb = XLSX.utils.book_new();
+  const add = (name, head, rows) => { const ws = XLSX.utils.aoa_to_sheet([head, ...rows]); ws["!cols"] = head.map((h, i) => ({ wch: Math.min(48, Math.max(h.length, ...rows.map((r) => String(r[i] ?? "").length)) + 2) })); XLSX.utils.book_append_sheet(wb, ws, name); };
+  let fname;
+  if (kind === "day") {
+    add("Darslar", ["Soat", "Vaqt", "Sinf", "Fan", "O'qituvchi", "O'rinbosar", "Holat", "Mavzu", "Izoh"], data.dayLessons.map((l) => [l.soat, `${l.start}-${l.end}`, l.sinf, l.fan || "", l.teacher, l.sub || "", ST[l.st][0], l.mavzu || "", l.izoh || ""]));
+    add("Davomat", ["O'qituvchi", "1-dars", "Keldi", "Ketdi", "Kechikish (daq)", "Holat", "Darslar"], data.attList.map((a) => [a.name, a.first, hm(a.in), hm(a.out), a.in ? a.late_min ?? 0 : "", attState(a)[0], a.n]));
+    fname = `Turon_kunlik_${sel}.xlsx`;
+  } else {
+    const n = +kind, ds_ = data.days.filter((d) => d.total).slice(-n);
+    add("Kunlar", ["Sana", "Darslar", "Topshirildi", "Kech", "Topshirilmadi", "O'tkazilmadi", "O'rinbosarsiz", "Foiz", "Kelish belgisi", "Kechikkanlar"], ds_.map((d) => [d.day, d.total, d.done, d.late, d.missed, d.notheld, d.absent, pct(d.done + d.late, d.total), d.exp ? `${d.came}/${d.exp}` : "", d.lateCome]));
+    add("Ustozlar", ["O'qituvchi", "Darslar", "Topshirildi", "Kech", "Topshirilmadi", "O'tkazilmadi", "Foiz", "Kelish %", "Kechikishlar", "Kechikish (daq)"], tRows().sort((a, b) => a.n.localeCompare(b.n)).map((x) => [x.n, x.t, x.d, x.l, x.m, x.nh, x.p, x.exp ? x.ap : "", x.late, x.lateMin]));
+    fname = `Turon_${n}kun_${data.today}.xlsx`;
+  }
+  try { XLSX.writeFile(wb, fname); } catch { alertMsg("Fayl yuklab olinmadi."); }
+}
+function alertMsg(t) { sheet(`<h3>Diqqat</h3><p class="sub">${esc(t)}</p><button class="btn" onclick="document.getElementById('ovl').innerHTML=''">Yopish</button>`); }
+
+// ---------- render ----------
+function render() {
+  navs();
+  const [r, sub] = route().split("-");
+  const v = $("#view");
+  v.innerHTML = r === "davomat" ? pDavomat(sub) : r === "tahlil" ? pTahlil() : r === "ustozlar" ? pUstozlar() : r === "profil" ? (sub === "yigilish" ? pYigilish() : sub === "orinbosar" ? pOrinbosar() : sub === "kelmagan" ? pKelmagan() : pProfil()) : pHome();
+  bindRefresh();
+  v.querySelectorAll("[data-t]").forEach((e) => e.onclick = () => teacherSheet(e.dataset.t));
+  v.querySelectorAll("[data-a]").forEach((e) => e.onclick = () => { const a = e.dataset.a; if (a === "xl") actions(); else if (a === "sh" && data.sheetUrl) open(data.sheetUrl, "_blank"); else if (a === "dv") location.hash = "davomat"; else if (a === "mt") location.hash = "profil-yigilish"; });
+  v.querySelectorAll("[data-d]").forEach((e) => e.onclick = async () => { sel = e.dataset.d; await load(sel); render(); });
+  v.querySelectorAll("[data-w]").forEach((e) => e.onclick = async () => { let d = add(sel, +e.dataset.w); if (d > data.today) d = data.today; sel = d; await load(sel); render(); });
+  v.querySelectorAll("[data-f]").forEach((e) => e.onclick = () => { attF = e.dataset.f; render(); });
+  v.querySelectorAll("[data-tt]").forEach((e) => e.onclick = () => { tTab = e.dataset.tt; render(); });
+  v.querySelectorAll("[data-p]").forEach((e) => e.onclick = () => { period = +e.dataset.p; render(); });
+  v.querySelectorAll("[data-u]").forEach((e) => e.onclick = () => { uF = e.dataset.u; render(); });
+  const q = $("#q"); if (q) q.oninput = () => { uQ = q.value; const pos = q.selectionStart; render(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); };
+  const th = $("#thm"); if (th) th.onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; store.set(TH, t); setTheme(t); render(); };
+  const lo = $("#lo"); if (lo) lo.onclick = logout;
+  if ($("#lc")) { drawChart(); if (!window._ro) { window._ro = new ResizeObserver(() => drawChart()); } window._ro.disconnect(); window._ro.observe($("#lc")); }
+}
+
+// ---------- ishga tushirish ----------
+if (inTg) { TG.ready(); TG.expand(); try { TG.setHeaderColor("bg_color"); } catch {} }
+if (token) start(); else if (inTg) tgLogin(); else showLogin();
+setInterval(() => { if (data && !document.hidden && sel === data.today) load(sel).then(() => { if (!$(".ov") && document.activeElement?.id !== "q") render(); }); }, 120000);
+}
+</script>
+</body>
+</html>
